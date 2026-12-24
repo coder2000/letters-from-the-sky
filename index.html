@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Letters from the sky</title>
+<meta name="claude:search" content="Type a message and it grows into a unique snowflake whose shape holds the words; a longer letter falls as several flakes. Tap a letter to see the ice it made, save the picture, and drop or paste it back in, even as a screenshot, to have its message read out. White crystals on deep Prussian blue, like a cyanotype. Also: snowflake generator, secret message, steganography, Christmas card.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+English:ital@0;1&display=swap">
+<style>
+:root{color-scheme:dark;--paper:#09264a;--deep:#061b37;--ink:#f3f6f4;--soft:#b9cfe2;--line:#48749f;--wax:#ff7a5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Alegreya Sans",Optima,sans-serif;overflow-x:clip}
+h1,h2,textarea,output{font-family:"IM Fell English",Georgia,serif;font-weight:400}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 .3em;text-wrap:balance}
+h2{font-size:28px;line-height:1.1;margin:0 0 .4em}
+p{margin:0 0 1em;max-width:62ch;color:var(--soft)}
+main{max-width:1240px;margin:auto;padding:20px 16px 36px;display:grid;gap:12px 48px;align-items:center}
+canvas{display:block;width:100%;height:auto}
+figure{margin:0 auto;width:100%;max-width:min(100%,calc(100vh - 40px))}
+.over{outline:3px dashed var(--wax);outline-offset:-10px}
+label{display:block;font-weight:500;margin-bottom:6px}
+textarea{width:100%;font-size:25px;line-height:1.3;padding:12px 14px;color:var(--paper);background:var(--ink);border:0;border-radius:3px;resize:vertical}
+.note{font-size:15px;min-height:1.5em;margin:6px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button,.file{font:500 17px/1.2 "Alegreya Sans",Optima,sans-serif;min-height:46px;padding:11px 18px;border:1px solid var(--line);border-radius:3px;background:none;color:var(--ink);cursor:pointer}
+button:hover,.file:hover{border-color:var(--ink)}
+button.main{background:var(--wax);border-color:var(--wax);color:#2a0c05;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.file:focus-within{outline:3px solid var(--wax);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+output{display:block;margin-top:18px;min-height:92px;font-size:27px;line-height:1.2;overflow-wrap:anywhere;white-space:pre-wrap}
+output small{display:block;font:15px/1.45 "Alegreya Sans",Optima,sans-serif;color:var(--soft);margin-top:6px}
+.band{background:var(--deep);padding:36px 16px}.band>*{max-width:1208px;margin-inline:auto}.band p{max-width:1208px}
+#track{display:flex;overflow-x:auto;padding:4px 4px 10px}
+#track button.cut{margin-left:18px}
+#track button{flex:1 0 24px;max-width:90px;min-height:0;padding:6px 2px;border:0;border-radius:2px;display:grid;gap:6px;text-align:center;font:20px/1.1 "IM Fell English",Georgia,serif;opacity:.4}
+#track button.on{opacity:1}#track button[aria-pressed=true]{background:var(--wax);color:#2a0c05}
+#track button:focus-visible{outline-offset:-3px}
+#track span{display:flex;align-items:end;gap:1px;height:72px}#track i{flex:1;background:currentColor;opacity:.75}
+.how{max-width:1240px;margin:auto;padding:40px 16px 56px;display:grid;gap:24px 48px}
+.how p:last-child{margin:0}a{color:var(--ink)}
+@media(min-width:660px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px 28px}.how{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px;padding-block:20px}}
+</style></head><body>
+<main>
+<figure id="drop"><canvas id="sky" width="900" height="900" role="img" aria-label="A snow crystal grown from your letter"></canvas></figure>
+<section>
+<h1>Letters from the sky</h1>
+<p>Write a few words and they become the weather a snowflake grows through. Write more and it snows. The words are still in there: the reader can get them back from nothing but the picture.</p>
+<label for="letter">Your letter</label>
+<textarea id="letter" rows="3" maxlength="600" spellcheck="false">Merry Christmas</textarea>
+<p class="note" id="note" aria-live="polite"></p>
+<div class="row"><button class="main" id="read">Read it back</button><button id="replay">Watch it grow</button><button id="save" hidden>Save picture</button><label class="file" style="margin:0"><input type="file" id="file" accept="image/png,image/webp,image/*">Open a picture</label></div>
+<output id="said" aria-live="off"></output>
+</section>
+</main>
+<div class="band"><h2>The weather in your letter</h2>
+<p>Taller bars are damper air. Choose a letter to light up the ice that froze while it was being said. A gap marks where one flake ends and the next begins.</p>
+<div id="track"></div></div>
+<div class="how">
+<section><h2>Writing</h2><p>Each character is three spells of weather, and each spell is one of four dampnesses. Damp air fills the crystal in; dry air lets thin branches race ahead. When the letter ends it starts again, until the flake is full grown. What one flake can’t hold falls as the next.</p></section>
+<section><h2>Reading</h2><p>Old ice is thick and white, new ice thin and blue, and fine ribs mark the time between. The reader finds each flake, grows many candidates side by side, one spell at a time, and drops those that stop matching. An answer only counts if it regrows the identical outline.</p></section>
+<section><h2>Small print</h2><p>Screenshots, tilts and ordinary JPEGs are fine if every flake is whole and about 600 pixels across. The physicist Ukichiro Nakaya called snow crystals letters sent from the sky. Growth here follows Clifford Reiter’s 2005 cellular model, which is a sketch of real snow, not a forecast. It hides words for fun; it is not encryption.</p></section>
+</div>
+<script src="crystal.js"></script>
+<script>
+{
+const C = Crystal, P = C.P, $ = id => document.getElementById(id);
+const sky = $('sky'), ctx = sky.getContext('2d', { willReadFrequently: true });
+const paper = `rgb(${C.PAPER})`, calm = matchMedia('(prefers-reduced-motion: reduce)');
+let flakes = [], hang = C.hang(1), lit = -1, job = 0; // job: bumping it cancels any running animation
+// flakes: { text, crystal, sy: its symbols, from: index of its first letter }
+
+const frame = () => new Promise(r => { const t = setTimeout(r, 100); requestAnimationFrame(() => { clearTimeout(t); r(); }); }); // hidden tabs get no frames
+const letters = () => flakes.reduce((n, f) => n + f.text.length, 0);
+
+// Square stamps that crystals are painted on, kept because the maths is slow.
+const stamps = new Map();
+function stamp(size, h, turn) {
+  const k = [size, h.toFixed(4), turn.toFixed(4)].join();
+  if (!stamps.has(k)) { if (stamps.size > 12) stamps.clear(); stamps.set(k, { map: C.pixelMap(size, size, { h, turn }), img: new ImageData(size, size) }); }
+  return stamps.get(k);
+}
+function blank(to, w, h) { to.canvas.width = w; to.canvas.height = h; to.fillStyle = paper; to.fillRect(0, 0, w, h); }
+function tile(to, size, i, at, glow) {
+  const { map, img } = stamp(size, size * C.EXTENT / P.R, hang.at[i].turn);
+  C.paint(at, map, img.data); if (glow) glow(map, img.data);
+  to.putImageData(img, Math.round((hang.at[i].x - 0.5) * size), Math.round((hang.at[i].y - 0.5) * size));
+}
+const side = () => hang.cols === 1 ? 900 : Math.round(600 / hang.cols) * 2;
+function clear() { blank(ctx, hang.cols * side(), hang.rows * side()); }
+
+function draw() {
+  clear();
+  flakes.forEach((f, i) => tile(ctx, side(), i, f.crystal.at, lit >= f.from && lit < f.from + f.text.length && ((map, d) => {
+    // Tint, in wax red, the pixels whose nearest cell froze during the lit letter.
+    const w = map.wt, c = f.crystal;
+    for (let i = 0, o = 0; o < d.length; i += 3, o += 4) {
+      const k = w[i] >= w[i + 1] && w[i] >= w[i + 2] ? i : w[i + 1] >= w[i + 2] ? i + 1 : i + 2, t = c.at[map.cell[k]];
+      if (t > c.t0 && Math.floor(Math.floor((t - 1 - c.t0) / P.steps) % f.sy.length / 3) === lit - f.from) { d[o] = 255; d[o + 1] = 122; d[o + 2] = 92; }
+    }
+  })));
+}
+
+function track() {
+  const top = P.gammas[3], all = [];
+  flakes.forEach((f, i) => [...f.text].forEach((ch, k) => {
+    const n = f.from + k, b = document.createElement('button'), s = document.createElement('span');
+    f.sy.slice(k * 3, k * 3 + 3).forEach(g => { const i = document.createElement('i'); i.style.height = 8 + 92 * P.gammas[g] / top + '%'; s.append(i); });
+    b.className = i && !k ? 'on cut' : 'on'; b.append(s, ch === ' ' ? '\u00a0' : ch === '\n' ? '↵' : ch);
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', 'Show ice from letter ' + (n + 1) + ', ' + (ch === ' ' ? 'space' : ch === '\n' ? 'new line' : ch));
+    b.onclick = () => { stop(); lit = lit === n ? -1 : n; marks(); draw(); };
+    all.push(b);
+  }));
+  $('track').replaceChildren(...all);
+}
+// spells: how many symbols of weather have passed so far
+function marks(spells = Infinity) {
+  const kids = $('track').children;
+  for (const f of flakes) for (let k = 0; k < f.text.length; k++) {
+    const b = kids[f.from + k];
+    b.classList.toggle('on', spells >= f.sy.length || k <= spells / 3); b.setAttribute('aria-pressed', f.from + k === lit);
+  }
+}
+// End any animation. The caller redraws.
+function stop() { job++; $('read').disabled = !flakes.length; marks(); }
+
+function write() {
+  const raw = $('letter').value, all = C.clean(raw).trim(), { flakes: cut, rest } = C.split(all);
+  let from = 0;
+  flakes = cut.map(f => ({ ...f, sy: C.encode(f.text), from: (from += f.text.length) - f.text.length }));
+  hang = C.hang(Math.max(1, flakes.length)); lit = -1;
+  const dropped = [...raw.trim().normalize('NFC')].length > [...all].length;
+  $('note').textContent = !all ? 'Write something to send.' : rest ? `The sky is full. The last ${rest.length} characters, from “${rest.slice(0, 16).trim()}”, didn’t fit.`
+    : dropped ? 'Some characters can’t be written in ice, so they were left out.' : flakes.length > 1 ? `Falls as ${flakes.length} flakes.` : '';
+  sky.setAttribute('aria-label', flakes.length > 1 ? flakes.length + ' snow crystals grown from your letter' : 'A snow crystal grown from your letter');
+  $('said').replaceChildren(); track(); stop(); $('save').disabled = $('replay').disabled = !all; draw();
+}
+
+async function replay() {
+  stop(); lit = -1; const me = job, now = flakes, young = now.map(() => new C.Crystal()), t0 = young[0]?.t0;
+  const total = Math.max(...now.map(f => f.crystal.t - f.crystal.t0));
+  $('said').replaceChildren(); clear();
+  const began = performance.now(), last = calm.matches ? 0 : 7000;
+  while (young.some(c => !c.done)) {
+    const goal = last ? Math.min(1, (performance.now() - began) / last) * total : total;
+    young.forEach((c, i) => {
+      if (c.done) return;
+      while (!c.done && c.t - t0 < goal) c.step(C.gammaAt(now[i].sy, c));
+      tile(ctx, side(), i, c.at);
+    });
+    marks(goal / P.steps);
+    await frame(); if (me !== job) return;
+  }
+  marks(); draw();
+}
+
+function say(main, small) {
+  const s = document.createElement('small'); s.textContent = small;
+  $('said').replaceChildren(main, s);
+}
+
+// The reader is handed pixels and nothing else.
+async function read(pixels) {
+  stop(); lit = -1; marks(); const me = job; $('read').disabled = true;
+  say('…', 'Looking for flakes');
+  // Show the picture, faint, and regrow each flake where it was found.
+  const k = Math.min(1, 1200 / Math.max(pixels.width, pixels.height)), w = Math.round(pixels.width * k), h = Math.round(pixels.height * k);
+  blank(ctx, w, h); ctx.globalAlpha = 0.3; ctx.drawImage(pixels.canvas, 0, 0, w, h); ctx.globalAlpha = 1;
+  await frame(); await frame(); if (me !== job) return;
+  const thin = C.thinness(pixels.data), found = C.find(thin, pixels.width, pixels.height), got = [];
+  let tried = 0, drawn = 0;
+  const each = calm.matches ? 0 : 3500 / Math.max(1, found.length);
+  const text = more => got.map(t => t ?? ' … ').join('') + more;
+  for (const [i, at] of found.entries()) {
+    const seen = C.scan(thin, pixels.width, pixels.height, at), look = C.read(seen), size = Math.ceil(at.h * k * P.R * 2.04), began = performance.now();
+    const put = c => { const { map, img } = stamp(size, at.h * k, at.turn); C.paint(c, map, img.data); ctx.putImageData(img, Math.round(at.x * k - size / 2), Math.round(at.y * k - size / 2)); };
+    let r, n = 0, first = true;
+    while (!(r = look.next()).done) {
+      const v = r.value; if (v.tried < n) { tried += n; first = false; } // a new, wider search has begun
+      n = v.tried; const now = performance.now();
+      if (found.length < 3 && first && now - began < (v.depth + 1) * each / 125 || now - drawn > 60) { // about 125 spells to a flake
+        put(v.crystal.at); say(text(v.text) || '…', `${found.length > 1 ? `Flake ${i + 1} of ${found.length}. ` : ''}${(tried + n).toLocaleString()} crystals tried, ${v.alive} still match`);
+        await frame(); if (me !== job) return; drawn = performance.now();
+      }
+    }
+    tried += n; got.push(r.value ? r.value.text : null);
+    if (r.value) put(r.value.crystal.at);
+  }
+  $('read').disabled = !flakes.length;
+  const lost = got.filter(t => t === null).length, count = `Found after trying ${tried.toLocaleString()} crystals. `;
+  if (got.length > lost) say('“' + text('').trim() + '”', lost ? `${lost} of the ${got.length} flakes couldn’t be read, shown as “…”. A larger copy of the picture may help.`
+    : count + (got.length > 1 ? `${got.length === 2 ? 'Both' : 'All ' + got.length} regrow the picture’s flakes exactly.` : 'This one regrows the flake exactly.'));
+  else if (lost) say('There’s a flake here, but I can’t read it.', 'It may be too small or too blurred. Try the original picture, or a larger copy.');
+  else say('I can’t find a flake in this picture.', 'I need at least one whole flake, all six tips, saved from this page.');
+}
+
+function pixelsOf(canvas) {
+  const { data, width, height } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+  return { data, width, height, canvas };
+}
+
+async function open(file) {
+  try {
+    const bmp = await createImageBitmap(file), k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'), x = c.getContext('2d'); blank(x, Math.round(bmp.width * k), Math.round(bmp.height * k));
+    x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, c.width, c.height);
+    await read(pixelsOf(c));
+  } catch (e) { console.error(e); say('That file didn’t open as a picture.', 'Choose a picture saved from this page.'); }
+}
+
+// The letter as it is saved: large enough to survive being shrunk on the way.
+function picture() {
+  const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), size = hang.cols === 1 ? 1200 : 800;
+  blank(x, hang.cols * size, hang.rows * size);
+  flakes.forEach((f, i) => tile(x, size, i, f.crystal.at));
+  stamps.clear(); // these are big
+  return c;
+}
+let give = null;
+if (window.claude?.use) window.claude.use('downloads').then(d => { if (d) { give = (name, data) => d.save({ filename: name, data }); $('save').hidden = false; } });
+else {
+  give = async (name, data) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+  $('save').hidden = false;
+}
+
+let wait = 0; // long letters take a moment to grow, so let typing settle
+$('letter').oninput = () => { clearTimeout(wait); job++; wait = setTimeout(write, $('letter').value.length > 30 ? 180 : 0); };
+$('replay').onclick = replay;
+$('read').onclick = () => read(pixelsOf(picture()));
+$('save').onclick = async () => { try { await give('letter-from-the-sky.png', await new Promise(r => picture().toBlob(r, 'image/png'))); } catch (e) { say('The picture wasn’t saved.', 'Press Save picture to try again.'); } };
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) open(f); };
+document.onpaste = e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); open(f); } };
+document.ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+document.ondragleave = e => { if (!e.relatedTarget) $('drop').classList.remove('over'); };
+document.ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) open(f); };
+
+const hot = window.claude?.hot;
+hot?.snapshot(() => ({ letter: $('letter').value }));
+const start = d => { if (typeof d?.letter === 'string') $('letter').value = d.letter; write(); if (flakes.length) replay(); };
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script></body></html>
