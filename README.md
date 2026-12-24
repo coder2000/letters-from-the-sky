@@ -4,7 +4,7 @@ Type a message and it becomes the weather a snowflake grows through. A longer
 letter falls as several flakes. The words can be read back from nothing but the
 picture, even a screenshot or a JPEG of it.
 
-**Try it: https://coder2000.github.io/letters-from-the-sky/**
+**Try it: https://lettersfromthesky.ca/**
 
 Or open `index.html`, or run `npm start` and visit http://127.0.0.1:8123. There is
 nothing to install. `npm test` runs the tests (Node 22 or later).
