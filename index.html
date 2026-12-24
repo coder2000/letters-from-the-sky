@@ -208,11 +208,16 @@ async function open(file) {
   } catch (e) { console.error(e); say('That file didn’t open as a picture.', 'Choose a picture saved from this page.'); }
 }
 
-// The letter as it is saved: large enough to survive being shrunk on the way.
-function picture() {
+// The letter as it is saved: large enough to survive being shrunk on the way,
+// with a line below the ice telling whoever gets it where to read it.
+async function picture() {
+  await document.fonts.load('40px "IM Fell English"').catch(() => {}); // else the fallback serif
   const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), size = hang.cols === 1 ? 1200 : 800;
-  blank(x, hang.cols * size, hang.rows * size);
+  const w = hang.cols * size, h = hang.rows * size, line = Math.round(w / 28);
+  blank(x, w, h + line * 2);
   flakes.forEach((f, i) => tile(x, size, i, f.crystal.at));
+  x.fillStyle = '#b9cfe2'; x.textAlign = 'center'; x.font = `${line}px "IM Fell English", Georgia, serif`;
+  x.fillText('Read this letter at lettersfromthesky.ca', w / 2, h + line * 0.8);
   stamps.clear(); // these are big
   return c;
 }
@@ -226,8 +231,8 @@ else {
 let wait = 0; // long letters take a moment to grow, so let typing settle
 $('letter').oninput = () => { clearTimeout(wait); job++; wait = setTimeout(write, $('letter').value.length > 30 ? 180 : 0); };
 $('replay').onclick = replay;
-$('read').onclick = () => read(pixelsOf(picture()));
-$('save').onclick = async () => { try { await give('letter-from-the-sky.png', await new Promise(r => picture().toBlob(r, 'image/png'))); } catch (e) { say('The picture wasn’t saved.', 'Press Save picture to try again.'); } };
+$('read').onclick = async () => { stop(); $('read').disabled = true; const me = job, c = await picture(); if (me === job) read(pixelsOf(c)); };
+$('save').onclick = async () => { try { await give('letter-from-the-sky.png', await picture().then(c => new Promise(r => c.toBlob(r, 'image/png')))); } catch (e) { say('The picture wasn’t saved.', 'Press Save picture to try again.'); } };
 $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) open(f); };
 document.onpaste = e => { const f = [...e.clipboardData.files].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); open(f); } };
 document.ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
