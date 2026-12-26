@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Source of og.jpg, the picture shown when the site is shared. See tools/pictures.sh.
+     The flake is a real one: drop og.jpg on the page and it reads back. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Share picture</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500&family=IM+Fell+English&display=block">
+<style>
+body{margin:0;width:1200px;height:630px;overflow:hidden;position:relative;background:#09264a;color:#f3f6f4}
+canvas{position:absolute;top:-15px;left:555px}
+div{position:absolute;left:64px;top:0;height:630px;width:500px;display:flex;flex-direction:column;justify-content:center}
+h1{font:400 92px/.98 "IM Fell English",Georgia,serif;margin:0 0 30px}
+p{font:400 33px/1.3 "Alegreya Sans",Optima,sans-serif;color:#b9cfe2;margin:0;max-width:440px;text-wrap:balance}
+</style></head><body>
+<canvas id="c" width="660" height="660"></canvas>
+<div><h1>Letters<br>from the sky</h1><p>Write a message. It grows into a snowflake that can be read back.</p></div>
+<script src="../crystal.js"></script>
+<script>
+const C = Crystal, size = 660, img = new ImageData(size, size);
+const text = 'HELLO FROM THE SKY';
+C.paint(C.grow(text).at, C.pixelMap(size, size, { h: size * C.EXTENT / C.P.R, turn: 0 }), img.data);
+document.getElementById('c').getContext('2d').putImageData(img, 0, 0);
+</script></body></html>

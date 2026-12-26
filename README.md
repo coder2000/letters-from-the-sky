@@ -9,6 +9,9 @@ picture, even a screenshot or a JPEG of it.
 Or open `index.html`, or run `npm start` and visit http://127.0.0.1:8123. There is
 nothing to install. `npm test` runs the tests (Node 22 or later).
 
+The picture shown when the site is shared, `og.jpg`, holds a letter too.
+`tools/pictures.sh` redraws it and the icons (needs Chrome and ImageMagick).
+
 ## How it works
 
 - **Growing.** `crystal.js` runs Reiter's 2005 snow-crystal automaton on 1/12 of
